@@ -1,6 +1,4 @@
-import os
-
-from flask import Flask, Response, stream_with_context
+from flask import Flask
 
 app = Flask(__name__)
 
@@ -13,21 +11,3 @@ def home():
 @app.route("/health")
 def health():
     return {"ok": True, "service": "hello-hongkun-site", "region": "Helsinki"}
-
-
-@app.route("/speed")
-def speed():
-    total = 50 * 1024 * 1024
-
-    def gen():
-        remaining = total
-        while remaining > 0:
-            chunk = os.urandom(min(65536, remaining))
-            remaining -= len(chunk)
-            yield chunk
-
-    return Response(
-        stream_with_context(gen()),
-        content_type="application/octet-stream",
-        headers={"Content-Length": str(total), "Cache-Control": "no-cache"},
-    )
